@@ -21,10 +21,10 @@ Public headers are organised beneath `include/mmocore/engine/` and `include/mmoc
 The client relies on `engine::client::SubsystemManager` to update the window subsystem first, followed by input, audio and rendering. Rendering backends receive the active window handle (SDL2 today, null fallback otherwise) so that Vulkan swapchain integration can happen without touching gameplay code. The server owns an `engine::server::NetworkManager`, which pumps transport events into callback hooks implemented by the game module.
 
 ## Rendering, Windowing, Input and Audio
-The engine exposes abstract backends (`RendererBackend`, `WindowBackend`, `InputBackend`, `AudioBackend`). SDL2 provides the default cross-platform window implementation and automatically falls back to the headless backend when SDL is disabled or unavailable. The renderer factory prefers Vulkan when the SDK is present, otherwise running with the null renderer to keep automated environments stable. Platform-specific implementations can be plugged in by providing new backend classes.
+The engine exposes abstract backends (RendererBackend, WindowBackend, InputBackend, AudioBackend). SDL2 provides the default cross-platform window implementation and automatically falls back to the headless backend when SDL is disabled or unavailable. The Vulkan renderer now provisions the instance, chooses compatible queue families, creates the logical device, swapchain, render pass and per-frame synchronisation primitives, and records lightweight clear commands so frames present cleanly while keeping the null renderer as a safe fallback. Platform-specific implementations can be plugged in by providing new backend classes.
 
 ## Networking
-`NetworkManager` coordinates the selected transport (currently a loopback transport for local testing) and dispatches events to pluggable `NetworkEventListener` implementations. This keeps the server logic agnostic of the underlying I/O strategy while allowing the tests to validate behaviour without real networking stacks.
+NetworkManager coordinates the selected transport and dispatches events to pluggable NetworkEventListener implementations. The default loopback transport still powers unit tests, while the new AsyncTcpTransport (enabled when Asio is available) accepts real TCP clients on a background thread, frames messages via the engine protocol helpers and surfaces connection/message events back to the server loop. Gameplay code now has dedicated helpers under game::network::protocol that serialise handshake, heartbeat, chat, movement and world-state snapshots ready for future expansion.
 
 ## Testing
 Time and sleeping are injected via `ClockSource` and `TickRateController::SleepFunction`, enabling deterministic unit tests. Client subsystems (including the new window subsystem) are tested to ensure lifecycle ordering and ownership behaviour, and the networking tests exercise connection, broadcast and listener dispatch semantics in isolation from real networking stacks.
@@ -36,3 +36,4 @@ Time and sleeping are injected via `ClockSource` and `TickRateController::SleepF
 - **Tooling** ? offline asset processing, world editing tools and automation harnesses that reuse the engine libraries.
 
 Each significant subsystem will come with its own design document under `docs/` and dedicated automated tests as it evolves.
+

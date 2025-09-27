@@ -1,6 +1,7 @@
 #pragma once
 
 #include "mmocore/engine/core/logger.hpp"
+#include "mmocore/engine/server/network/config.hpp"
 #include "mmocore/engine/server/network/message.hpp"
 #include "mmocore/engine/server/network/transport.hpp"
 
@@ -8,11 +9,6 @@
 #include <unordered_map>
 
 namespace mmocore::engine::server::network {
-
-struct NetworkConfig {
-    std::uint16_t listen_port{7777};
-    std::string bind_address{"0.0.0.0"};
-};
 
 /**
  * @brief Callback interface implemented by gameplay layers interested in network events.

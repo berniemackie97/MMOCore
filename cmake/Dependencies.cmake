@@ -2,6 +2,7 @@ include(FetchContent)
 
 option(MMOCore_ENABLE_VULKAN "Build MMOCore with Vulkan renderer support" ON)
 option(MMOCore_ENABLE_SDL "Build MMOCore with SDL2 window backend" ON)
+option(MMOCore_ENABLE_ASIO "Build MMOCore with Asio-based networking transport" ON)
 
 function(mmocore_ensure_catch2)
     if(TARGET Catch2::Catch2WithMain)
@@ -64,5 +65,47 @@ function(mmocore_configure_sdl)
     else()
         set(MMOCORE_HAS_SDL FALSE PARENT_SCOPE)
         set(MMOCORE_HAS_SDL FALSE)
+    endif()
+endfunction()
+
+function(mmocore_configure_asio)
+    if(NOT MMOCore_ENABLE_ASIO)
+        set(MMOCORE_HAS_ASIO FALSE PARENT_SCOPE)
+        set(MMOCORE_HAS_ASIO FALSE)
+        return()
+    endif()
+
+    find_package(asio QUIET)
+    if(asio_FOUND)
+        set(MMOCORE_HAS_ASIO TRUE PARENT_SCOPE)
+        set(MMOCORE_HAS_ASIO TRUE)
+        return()
+    endif()
+
+    FetchContent_Declare(
+        asio
+        GIT_REPOSITORY https://github.com/chriskohlhoff/asio.git
+        GIT_TAG asio-1-30-2
+    )
+
+    set(ASIO_BUILD_TESTS OFF CACHE BOOL "" FORCE)
+    set(ASIO_BUILD_EXAMPLES OFF CACHE BOOL "" FORCE)
+    set(ASIO_BUILD_DOC OFF CACHE BOOL "" FORCE)
+
+    FetchContent_MakeAvailable(asio)
+
+    if(NOT TARGET asio::asio)
+        add_library(asio_interface INTERFACE)
+        target_include_directories(asio_interface INTERFACE ${asio_SOURCE_DIR}/asio/include)
+        add_library(asio::asio ALIAS asio_interface)
+    endif()
+
+    if(TARGET asio::asio)
+        set(MMOCORE_HAS_ASIO TRUE PARENT_SCOPE)
+        set(MMOCORE_HAS_ASIO TRUE)
+    else()
+        message(WARNING "Asio requested but could not be located. Falling back to loopback transport only.")
+        set(MMOCORE_HAS_ASIO FALSE PARENT_SCOPE)
+        set(MMOCORE_HAS_ASIO FALSE)
     endif()
 endfunction()

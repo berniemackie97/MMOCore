@@ -3,6 +3,7 @@ set(mmocore_game_client_sources
     client/game_client_application.cpp
     client/input_system.cpp
     client/render_system.cpp
+    network/protocol.cpp
 )
 
 add_library(mmocore_game_client STATIC ${mmocore_game_client_sources})
@@ -29,6 +30,7 @@ add_library(mmocore::game::client ALIAS mmocore_game_client)
 
 set(mmocore_game_server_sources
     server/game_server_application.cpp
+    network/protocol.cpp
 )
 
 add_library(mmocore_game_server STATIC ${mmocore_game_server_sources})

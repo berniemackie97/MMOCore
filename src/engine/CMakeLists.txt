@@ -13,6 +13,7 @@ set(mmocore_engine_sources
     server/server_application.cpp
     server/network/message.cpp
     server/network/network_manager.cpp
+    server/network/protocol.cpp
     server/network/transport.cpp
     window/null_window_backend.cpp
 )
@@ -25,6 +26,10 @@ endif()
 
 if(MMOCORE_HAS_SDL)
     list(APPEND mmocore_engine_optional_sources window/sdl_window_backend.cpp)
+endif()
+
+if(MMOCORE_HAS_ASIO)
+    list(APPEND mmocore_engine_optional_sources server/network/async_tcp_transport.cpp)
 endif()
 
 add_library(mmocore_engine STATIC
@@ -53,6 +58,14 @@ endif()
 if(MMOCORE_HAS_SDL)
     target_compile_definitions(mmocore_engine PUBLIC MMOCORE_ENABLE_SDL)
     target_link_libraries(mmocore_engine PUBLIC SDL2::SDL2)
+endif()
+
+if(MMOCORE_HAS_ASIO)
+    target_compile_definitions(mmocore_engine PUBLIC MMOCORE_ENABLE_ASIO ASIO_STANDALONE)
+    target_link_libraries(mmocore_engine PUBLIC asio::asio)
+    if(WIN32)
+        target_link_libraries(mmocore_engine PUBLIC ws2_32)
+    endif()
 endif()
 
 add_library(mmocore::engine ALIAS mmocore_engine)

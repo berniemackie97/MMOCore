@@ -1,5 +1,9 @@
 #include "mmocore/engine/server/network/network_manager.hpp"
 
+#if defined(MMOCORE_ENABLE_ASIO)
+#include "mmocore/engine/server/network/async_tcp_transport.hpp"
+#endif
+
 #include <stdexcept>
 
 namespace mmocore::engine::server::network {
@@ -9,7 +13,14 @@ using core::Logger;
 NetworkManager::NetworkManager(NetworkConfig config, TransportPtr transport)
     : config_(std::move(config)), transport_(std::move(transport)) {
     if (!transport_) {
-        transport_ = std::make_unique<LoopbackTransport>();
+#if defined(MMOCORE_ENABLE_ASIO)
+        if (config_.use_async_transport) {
+            transport_ = std::make_unique<AsyncTcpTransport>(config_);
+        } else
+#endif
+        {
+            transport_ = std::make_unique<LoopbackTransport>();
+        }
     }
 }
 

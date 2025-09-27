@@ -12,6 +12,7 @@ list(APPEND CMAKE_MODULE_PATH "${CMAKE_CURRENT_SOURCE_DIR}/cmake")
 include(Dependencies)
 mmocore_configure_vulkan()
 mmocore_configure_sdl()
+mmocore_configure_asio()
 
 add_subdirectory(src)
 

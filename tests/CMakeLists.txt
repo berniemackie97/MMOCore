@@ -7,6 +7,8 @@ add_executable(mmocore_tests
     test_client_subsystems.cpp
     test_window_subsystem.cpp
     test_network_manager.cpp
+    test_network_protocol.cpp
+    test_gameplay_protocol.cpp
 )
 
 target_link_libraries(mmocore_tests
