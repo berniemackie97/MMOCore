@@ -1,0 +1,38 @@
+# Build artifacts
+/build/
+/out/
+/bin/
+/lib/
+CMakeBuild/
+CMakeFiles/
+CMakeCache.txt
+*.dir/
+*.ninja
+*.ninja_deps
+*.ninja_log
+*.pdb
+*.ilk
+*.exe
+*.dll
+*.so
+*.dylib
+*.o
+*.obj
+*.pch
+*.lib
+*.a
+*.log
+*.tmp
+*.cache
+
+# IDE and tooling
+.vscode/
+.idea/
+*.code-workspace
+.DS_Store
+Thumbs.db
+
+# Generated files
+compile_commands.json
+Testing/
+CTestTestfile.cmake
